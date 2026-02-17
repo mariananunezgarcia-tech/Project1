@@ -1,0 +1,91 @@
+/****************************************************
+ *     Class : CS1D
+ *      Name : Mariana Nunez Garcia
+ *   Project : College Touring Project
+ *    Sprint : Sprint 1
+ *
+ * Description:
+ * --------------------------------------------------
+ * Utilizes a SQLite database to create a database
+ * with souvenirs, name of colleges, distance
+ * between each college,and price of souvenir.
+ * Gets data from a .csv file and puts it into a 
+ * SQLite database.
+ ****************************************************/
+
+
+#include <iostream>
+#include <fstream>
+#include <sstream>
+#include "sqlite3.h"
+
+using namespace std;
+int main() {
+
+    sqlite3* db;
+
+    // Opens the database (in shared Drive folder later)
+    sqlite3_open("souvenirs.db", &db);
+
+
+    // Creates table(runs once, safe to run everytime)
+    const char* createTableSQL =
+        "CREATE TABLE IF NOT EXISTS souvenirs ("
+        "id INTEGER PRIMARY KEY AUTOINCREMENT,"
+        "college TEXT,"
+        "item TEXT,"
+        "cost REAL);";
+
+    sqlite3_exec(db, createTableSQL, nullptr, nullptr, nullptr);
+
+
+    // Open CSV File
+    ifstream file("souvenirs.csv");
+
+    if (!file.is_open()) {
+        cout << "Could not open CSV file\n";
+        return 1;
+    }
+
+    //  Read CSV rows and insert into DB
+    string line;
+    while (getline(file, line)) {
+        stringstream ss(line);
+
+        string college, item, cost;
+
+        getline(ss, college, ',');
+        getline(ss, item, ',');
+        getline(ss, cost, ',');
+
+        string sql =
+            "INSERT INTO souvenirs (college, item, cost) VALUES ('" +
+            college + "', '" + item + "', " + cost + ");";
+
+        sqlite3_exec(db, sql.c_str(), nullptr, nullptr, nullptr);
+
+    }
+
+    // Close database
+    sqlite3_close(db);
+
+    cout << "Data imported successfully \n";
+    return 0;
+
+
+
+    // Checks that the SQLite database is working // First Attempt
+    // sqlite3* db;
+    //
+    // int result = sqlite3_open("test.db", &db);
+    //
+    // if (result != SQLITE_OK) {
+    //     cout << "Failed to open database\n";
+    //     return 1;
+    // }
+    //
+    // cout << "SQLite is working \n";
+    //
+    // sqlite3_close(db);
+    // return 0;
+}
